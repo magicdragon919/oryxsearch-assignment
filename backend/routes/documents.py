@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, UploadFile, File, HTTPException, BackgroundTasks
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 from typing import List
 import asyncio
@@ -6,13 +7,15 @@ from pathlib import Path
 
 from database import get_db
 from services.document_service import document_service
+from services.query_service import query_service
 from utils.file_storage import file_storage
 from schema.document import (
-    DocumentUploadResponse, 
-    DocumentResponse, 
-    DocumentSearchRequest, 
+    DocumentUploadResponse,
+    DocumentResponse,
+    DocumentSearchRequest,
     DocumentSearchResponse,
-    ProcessingResult
+    ProcessingResult,
+    QueryRequest
 )
 from config import settings
 
@@ -153,3 +156,47 @@ async def delete_document(
     db.commit()
     
     return {"message": "Document deleted successfully"}
+
+@router.get("/{document_id}/download")
+async def download_document(
+    document_id: str,
+    db: Session = Depends(get_db)
+):
+    """Download a document file"""
+    document = document_service.get_document_by_id(db, document_id)
+    if not document:
+        raise HTTPException(status_code=404, detail="Document not found")
+
+    file_path = Path(document.file_path)
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail="File not found on disk")
+
+    return FileResponse(
+        path=str(file_path),
+        filename=document.original_filename,
+        media_type='application/octet-stream'
+    )
+
+@router.post("/query")
+async def query_documents(
+    query_request: QueryRequest,
+    db: Session = Depends(get_db)
+):
+    """
+    Mass interrogation API - Query documents using natural language
+
+    Returns a simplified list with only relevant fields based on the query.
+
+    Example questions:
+    - "Which agreements are governed by UAE law?"
+    - "Show me all NDAs"
+    - "Find technology sector agreements"
+    - "What documents mention Brazil?"
+
+    Example response:
+    [
+        {'document': 'nda_abudhabi.pdf', 'governing_law': 'UAE'},
+        {'document': 'supplier_contract_dubai.docx', 'governing_law': 'UAE'}
+    ]
+    """
+    return query_service.execute_query(db, query_request.question)
