@@ -15,6 +15,3 @@ export * from './query';
 
 // Export and Download Components
 export * from './export';
-
-// Test and Development Components (optional - can be excluded in production)
-export * from './test';
