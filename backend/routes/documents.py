@@ -8,6 +8,8 @@ from pathlib import Path
 from database import get_db
 from services.document_service import document_service
 from utils.file_storage import file_storage
+from utils.auth import get_current_active_user
+from models.user import User
 from schema.document import (
     DocumentUploadResponse,
     DocumentResponse,
@@ -30,7 +32,8 @@ async def process_document_background(document_id: str, db: Session):
 async def upload_documents(
     background_tasks: BackgroundTasks,
     files: List[UploadFile] = File(...),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user)
 ):
     """Upload multiple documents for processing"""
     
@@ -102,7 +105,8 @@ async def upload_documents(
 async def get_documents(
     skip: int = 0,
     limit: int = 100,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user)
 ):
     """Get all documents with pagination"""
     documents = document_service.get_all_documents(db, skip=skip, limit=limit)
@@ -111,7 +115,8 @@ async def get_documents(
 @router.get("/{document_id}", response_model=DocumentResponse)
 async def get_document(
     document_id: str,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user)
 ):
     """Get a specific document by ID"""
     document = document_service.get_document_by_id(db, document_id)
@@ -123,7 +128,8 @@ async def get_document(
 @router.post("/search", response_model=DocumentSearchResponse)
 async def search_documents(
     search_request: DocumentSearchRequest,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user)
 ):
     """Search documents by content similarity"""
     results = document_service.search_documents(
@@ -142,7 +148,8 @@ async def search_documents(
 async def reprocess_document(
     document_id: str,
     background_tasks: BackgroundTasks,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user)
 ):
     """Reprocess a specific document"""
     document = document_service.get_document_by_id(db, document_id)
@@ -160,7 +167,8 @@ async def reprocess_document(
 @router.delete("/{document_id}")
 async def delete_document(
     document_id: str,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user)
 ):
     """Delete a document and its associated file"""
     document = document_service.get_document_by_id(db, document_id)
@@ -179,7 +187,8 @@ async def delete_document(
 @router.get("/{document_id}/download")
 async def download_document(
     document_id: str,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user)
 ):
     """Download a document file"""
     document = document_service.get_document_by_id(db, document_id)

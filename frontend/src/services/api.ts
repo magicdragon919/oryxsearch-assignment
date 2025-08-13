@@ -1,10 +1,10 @@
 import axios, { AxiosProgressEvent } from 'axios';
-import { 
-  DocumentUploadResponse, 
-  DocumentResponse, 
-  QueryRequest, 
-  QueryResult, 
-  DashboardData 
+import {
+  DocumentUploadResponse,
+  DocumentResponse,
+  QueryRequest,
+  QueryResult,
+  DashboardData
 } from '../types/api';
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
@@ -13,6 +13,64 @@ const api = axios.create({
   baseURL: API_BASE_URL,
   timeout: 30000, // 30 seconds timeout
 });
+
+// Token management
+const TOKEN_KEY = 'auth_token';
+
+export const tokenManager = {
+  getToken: (): string | null => {
+    return localStorage.getItem(TOKEN_KEY);
+  },
+
+  setToken: (token: string): void => {
+    localStorage.setItem(TOKEN_KEY, token);
+  },
+
+  removeToken: (): void => {
+    localStorage.removeItem(TOKEN_KEY);
+  },
+
+  isTokenValid: (): boolean => {
+    const token = tokenManager.getToken();
+    if (!token) return false;
+
+    try {
+      // Simple JWT payload decode (without verification for mock purposes)
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      const currentTime = Date.now() / 1000;
+      return payload.exp > currentTime;
+    } catch {
+      return false;
+    }
+  }
+};
+
+// Request interceptor to add auth token
+api.interceptors.request.use(
+  (config) => {
+    const token = tokenManager.getToken();
+    if (token && tokenManager.isTokenValid()) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
+// Response interceptor to handle auth errors
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      tokenManager.removeToken();
+      // Redirect to login page
+      window.location.href = '/login';
+    }
+    return Promise.reject(error);
+  }
+);
 
 // Document API
 export const documentApi = {
@@ -86,6 +144,38 @@ export const dashboardApi = {
   getDashboardData: (): Promise<DashboardData> => {
     return api.get('/dashboard/')
       .then(response => response.data);
+  }
+};
+
+// Authentication API (Real backend implementation)
+export const authApi = {
+  // Login function
+  login: (username: string, password: string): Promise<{ access_token: string; user: any }> => {
+    return api.post('/auth/login', {
+      username,
+      password
+    }).then(response => {
+      const data = response.data;
+      return {
+        access_token: data.access_token,
+        user: data.user
+      };
+    });
+  },
+
+  // Logout function
+  logout: (): Promise<void> => {
+    return new Promise((resolve) => {
+      // For now, just clear the token locally
+      // In a real app, you might want to call a logout endpoint
+      tokenManager.removeToken();
+      resolve();
+    });
+  },
+
+  // Get current user info
+  getCurrentUser: (): Promise<any> => {
+    return api.get('/auth/me').then(response => response.data);
   }
 };
 

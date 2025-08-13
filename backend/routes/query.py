@@ -4,13 +4,16 @@ from sqlalchemy.orm import Session
 from database import get_db
 from services.query_service import query_service
 from schema.query import QueryRequest
+from utils.auth import get_current_active_user
+from models.user import User
 
 router = APIRouter(prefix="/query", tags=["query"])
 
 @router.post("/")
 async def query_documents(
     query_request: QueryRequest,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user)
 ):
     """
     Mass interrogation API - Query documents using natural language

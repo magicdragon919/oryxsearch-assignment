@@ -9,6 +9,7 @@ from database import create_tables
 from routes.documents import router as documents_router
 from routes.query import router as query_router
 from routes.dashboard import router as dashboard_router
+from routes.auth import router as auth_router
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -31,6 +32,7 @@ app.add_middleware(
 )
 
 # Include routers
+app.include_router(auth_router)
 app.include_router(documents_router)
 app.include_router(query_router)
 app.include_router(dashboard_router)
@@ -39,8 +41,36 @@ app.include_router(dashboard_router)
 async def startup_event():
     """Initialize database on startup"""
     try:
+        # Import models to ensure they're registered
+        from models import User, Document, DocumentChunk
+
         create_tables()
         logger.info("Database tables created successfully")
+
+        # Initialize default admin user
+        from database import SessionLocal
+        from utils.auth import get_password_hash
+
+        db = SessionLocal()
+        try:
+            # Check if admin user exists
+            admin_user = db.query(User).filter(User.username == "admin").first()
+            if not admin_user:
+                admin_user = User(
+                    username="admin",
+                    email="admin@example.com",
+                    full_name="System Administrator",
+                    role="admin",
+                    hashed_password=get_password_hash("password"),
+                    is_active=True
+                )
+                db.add(admin_user)
+                db.commit()
+                logger.info("Default admin user created (username: admin, password: password)")
+            else:
+                logger.info("Admin user already exists")
+        finally:
+            db.close()
 
         # Validate OpenAI API key
         if not settings.OPENAI_API_KEY:
