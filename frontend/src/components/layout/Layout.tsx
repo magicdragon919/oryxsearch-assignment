@@ -8,7 +8,6 @@ import {
   Tabs,
   Tab,
   Box,
-  useTheme,
   IconButton,
   Menu,
   MenuItem,
@@ -33,7 +32,6 @@ interface LayoutProps {
 const Layout: React.FC<LayoutProps> = ({ children }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const theme = useTheme();
   const { user, logout } = useAuth();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 

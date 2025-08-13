@@ -56,10 +56,6 @@ const QueryPage: React.FC = () => {
     clearResults();
   };
 
-  const handleExampleQuery = (exampleQuestion: string) => {
-    setQuestion(exampleQuestion);
-  };
-
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
       {/* Header */}

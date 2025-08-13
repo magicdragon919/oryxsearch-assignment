@@ -1,5 +1,4 @@
 import { useState, useCallback, useMemo } from 'react';
-import { useDebounce } from './useDebounce';
 
 export interface SearchSuggestion {
   id: string;

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   TextField,
   Paper,
@@ -19,10 +19,7 @@ import {
   History as HistoryIcon,
   LightbulbOutlined as ExampleIcon,
   Code as TemplateIcon,
-  TrendingUp as TrendingIcon,
-  AutoAwesome as AutoSearchIcon
 } from '@mui/icons-material';
-import { useDebounce } from '../../hooks/useDebounce';
 import { useSearchSuggestions, SearchSuggestion } from '../../hooks/useSearchSuggestions';
 
 interface SearchAsYouTypeProps {
@@ -50,8 +47,7 @@ const SearchAsYouType: React.FC<SearchAsYouTypeProps> = ({
   const [selectedIndex, setSelectedIndex] = useState(-1);
   const textFieldRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
-  
-  const debouncedValue = useDebounce(value, autoSearchDelay);
+
   const {
     getSuggestions,
     addRecentQuery,
@@ -61,17 +57,6 @@ const SearchAsYouType: React.FC<SearchAsYouTypeProps> = ({
 
   const suggestions = React.useMemo(() => getSuggestions(value), [getSuggestions, value]);
   const showSuggestions = isFocused && suggestions.length > 0 && isOpen;
-
-  // Auto-search functionality - disabled to prevent infinite loops
-  // TODO: Re-implement with better state management
-  // useEffect(() => {
-  //   if (autoSearch && debouncedValue && debouncedValue.trim().length > 3) {
-  //     if (debouncedValue !== value) {
-  //       onSubmit(debouncedValue);
-  //       addRecentQuery(debouncedValue);
-  //     }
-  //   }
-  // }, [debouncedValue, autoSearch]);
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const newValue = event.target.value;
