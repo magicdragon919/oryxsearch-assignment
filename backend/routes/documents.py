@@ -45,10 +45,31 @@ async def upload_documents(
     
     for file in files:
         try:
+            # Basic file validation
+            if not file.filename:
+                raise HTTPException(status_code=400, detail="File has no name")
+
+            if file.size == 0:
+                raise HTTPException(status_code=400, detail="File is empty")
+
             # Validate and save file
             file_path, unique_filename, file_size = await file_storage.save_file(file)
             file_type = Path(file.filename).suffix.lower().replace('.', '')
-            
+
+            # Additional validation for PDF files
+            if file_type == 'pdf':
+                try:
+                    # Quick validation by reading the first few bytes
+                    with open(file_path, 'rb') as f:
+                        header = f.read(5)
+                        if not header.startswith(b'%PDF'):
+                            raise ValueError("Invalid PDF file - missing PDF header")
+                except Exception as pdf_error:
+                    # Clean up the saved file if validation fails
+                    if Path(file_path).exists():
+                        Path(file_path).unlink()
+                    raise ValueError(f"Invalid PDF file: {str(pdf_error)}")
+
             # Create document record
             document = document_service.create_document_record(
                 db=db,
@@ -58,12 +79,12 @@ async def upload_documents(
                 file_size=file_size,
                 file_type=file_type
             )
-            
+
             # Add background processing task
             background_tasks.add_task(process_document_background, document.id, db)
-            
+
             uploaded_documents.append(DocumentResponse(**document.to_dict()))
-            
+
         except Exception as e:
             failed_files.append({
                 "filename": file.filename,

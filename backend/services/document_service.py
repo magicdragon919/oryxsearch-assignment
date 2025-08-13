@@ -30,14 +30,43 @@ class DocumentProcessor:
         """Extract text from PDF file"""
         text = ""
         try:
+            # First, validate that the file is a proper PDF
+            self._validate_pdf_file(pdf_path)
+
             with pdfplumber.open(pdf_path) as pdf:
+                if not pdf.pages:
+                    raise ValueError("PDF file contains no pages")
+
                 for page in pdf.pages:
                     page_text = page.extract_text() or ""
                     text += page_text + "\n"
         except Exception as e:
             logger.error(f"Error extracting text from PDF {pdf_path}: {str(e)}")
-            raise
+            raise ValueError(f"Failed to process PDF file: {str(e)}")
         return text.strip()
+
+    def _validate_pdf_file(self, pdf_path: str) -> None:
+        """Validate that the file is a proper PDF"""
+        try:
+            # Check file size
+            file_size = Path(pdf_path).stat().st_size
+            if file_size == 0:
+                raise ValueError("PDF file is empty")
+
+            # Check PDF header
+            with open(pdf_path, 'rb') as f:
+                header = f.read(5)
+                if not header.startswith(b'%PDF'):
+                    raise ValueError("File does not have a valid PDF header")
+
+            # Try to open with pdfplumber to check structure
+            with pdfplumber.open(pdf_path) as pdf:
+                # This will raise an exception if the PDF is corrupted
+                _ = len(pdf.pages)
+
+        except Exception as e:
+            logger.error(f"PDF validation failed for {pdf_path}: {str(e)}")
+            raise ValueError(f"Invalid PDF file: {str(e)}")
 
     def extract_text_from_docx(self, docx_path: str) -> str:
         """Extract text from DOCX file"""
