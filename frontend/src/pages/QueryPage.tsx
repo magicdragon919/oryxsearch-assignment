@@ -3,15 +3,11 @@ import {
   Container,
   Typography,
   Box,
-  TextField,
   Button,
   Paper,
   Alert,
   Snackbar,
-  CircularProgress,
-  Card,
-  CardContent,
-  Divider
+  CircularProgress
 } from '@mui/material';
 import {
   Search as SearchIcon,
@@ -19,10 +15,10 @@ import {
 } from '@mui/icons-material';
 import {
   QueryResultsTable,
-  QueryExamples,
   QueryFilters,
   QueryPagination
 } from '../components/query';
+import SimpleSearchAsYouType from '../components/query/SimpleSearchAsYouType';
 import { useQuery } from '../hooks/useQuery';
 
 const QueryPage: React.FC = () => {
@@ -46,9 +42,13 @@ const QueryPage: React.FC = () => {
     getPaginatedResults
   } = useQuery();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     await executeQuery(question);
+  };
+
+  const handleSearchAsYouType = async (query: string) => {
+    await executeQuery(query);
   };
 
   const handleClear = () => {
@@ -72,22 +72,17 @@ const QueryPage: React.FC = () => {
         </Typography>
       </Box>
 
-      {/* Query Input */}
+      {/* Query Input with Search-as-you-type */}
       <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
         <form onSubmit={handleSubmit}>
           <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start' }}>
-            <TextField
-              fullWidth
-              multiline
-              minRows={2}
-              maxRows={4}
-              label="Ask a question about your documents"
-              placeholder="e.g., Which agreements are governed by UAE law?"
+            <SimpleSearchAsYouType
               value={question}
-              onChange={(e) => setQuestion(e.target.value)}
+              onChange={setQuestion}
+              onSubmit={handleSearchAsYouType}
               disabled={isLoading}
-              variant="outlined"
-              sx={{ flex: 1 }}
+              placeholder="e.g., Which agreements are governed by UAE law?"
+              label="Ask a question about your documents"
             />
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
               <Button
@@ -114,18 +109,6 @@ const QueryPage: React.FC = () => {
           </Box>
         </form>
       </Paper>
-
-      {/* Example Queries */}
-      {!hasSearched && (
-        <Card sx={{ mb: 3 }}>
-          <CardContent>
-            <QueryExamples
-              onExampleClick={handleExampleQuery}
-              disabled={isLoading}
-            />
-          </CardContent>
-        </Card>
-      )}
 
       {/* Loading State */}
       {isLoading && (

@@ -262,6 +262,9 @@ frontend/*.tgz
 # Yarn Integrity file
 frontend/.yarn-integrity
 
+# Ignore package-lock.json file
+frontend/package-lock.json
+
 # dotenv environment variables file
 frontend/.env
 
@@ -327,3 +330,4 @@ local/
 
 **/__pycache__/
 uploads/
+
