@@ -12,3 +12,8 @@ langchain-openai
 langchain_chroma
 python-multipart
 pydantic
+sqlalchemy
+pdfplumber
+python-docx
+numpy
+aiofiles

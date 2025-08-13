@@ -286,6 +286,10 @@ Thumbs.db
 *.sqlite
 *.sqlite3
 
+# SQLite database
+backend/documents.db
+documents.db
+
 # Backup files
 *.bak
 *.backup
@@ -320,3 +324,6 @@ docker-compose.override.yml
 # Local development
 .local/
 local/
+
+**/__pycache__/
+uploads/
