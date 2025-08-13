@@ -12,7 +12,8 @@ import {
 } from '@mui/material';
 import {
   Upload as UploadIcon,
-  Search as SearchIcon
+  Search as SearchIcon,
+  Dashboard as DashboardIcon
 } from '@mui/icons-material';
 
 interface LayoutProps {
@@ -25,20 +26,25 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const theme = useTheme();
 
   const getCurrentTab = () => {
-    if (location.pathname === '/query') return 1;
-    return 0; // Default to upload tab for '/' and '/upload'
+    if (location.pathname === '/dashboard') return 0;
+    if (location.pathname === '/upload') return 1;
+    if (location.pathname === '/query') return 2;
+    return 0; // Default to dashboard
   };
 
-  const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
+  const handleTabChange = (_event: React.SyntheticEvent, newValue: number) => {
     switch (newValue) {
       case 0:
-        navigate('/upload');
+        navigate('/dashboard');
         break;
       case 1:
+        navigate('/upload');
+        break;
+      case 2:
         navigate('/query');
         break;
       default:
-        navigate('/upload');
+        navigate('/dashboard');
     }
   };
 
@@ -62,6 +68,12 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             aria-label="navigation tabs"
             sx={{ minHeight: 48 }}
           >
+            <Tab
+              icon={<DashboardIcon />}
+              label="Dashboard"
+              iconPosition="start"
+              sx={{ minHeight: 48 }}
+            />
             <Tab
               icon={<UploadIcon />}
               label="Upload Documents"

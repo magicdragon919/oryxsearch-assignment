@@ -19,8 +19,7 @@ import {
   CheckCircle as CheckCircleIcon,
   Error as ErrorIcon
 } from '@mui/icons-material';
-import FileDropZone from '../components/FileDropZone';
-import FileList from '../components/FileList';
+import { FileDropZone, FileList } from '../components/upload';
 import { useFileUpload } from '../hooks/useFileUpload';
 import { DocumentUploadResponse } from '../types/api';
 

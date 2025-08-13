@@ -238,7 +238,6 @@ class QueryService:
         result = {
             "document": doc.original_filename,
             "document_id": str(doc.id),
-            "original_filename": doc.original_filename,
             "download_url": f"/documents/{doc.id}/download"
         }
 

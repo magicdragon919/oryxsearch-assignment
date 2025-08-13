@@ -16,7 +16,7 @@ import {
   ExpandMore as ExpandMoreIcon,
   ExpandLess as ExpandLessIcon
 } from '@mui/icons-material';
-import { QueryFilters as QueryFiltersType } from '../types/api';
+import { QueryFilters as QueryFiltersType } from '../../types/api';
 
 interface QueryFiltersProps {
   filters: QueryFiltersType;

@@ -17,10 +17,12 @@ import {
   Search as SearchIcon,
   Clear as ClearIcon
 } from '@mui/icons-material';
-import QueryResultsTable from '../components/QueryResultsTable';
-import QueryExamples from '../components/QueryExamples';
-import QueryFilters from '../components/QueryFilters';
-import QueryPagination from '../components/QueryPagination';
+import {
+  QueryResultsTable,
+  QueryExamples,
+  QueryFilters,
+  QueryPagination
+} from '../components/query';
 import { useQuery } from '../hooks/useQuery';
 
 const QueryPage: React.FC = () => {

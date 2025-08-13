@@ -19,7 +19,7 @@ import {
   Download as DownloadIcon,
   Description as DocumentIcon
 } from '@mui/icons-material';
-import { QueryResult } from '../types/api';
+import { QueryResult } from '../../types/api';
 
 interface QueryResultsTableProps {
   results: QueryResult[];

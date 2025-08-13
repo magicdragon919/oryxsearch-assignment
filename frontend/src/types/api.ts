@@ -106,6 +106,16 @@ export interface QueryFilters {
 
 // Dashboard Types
 export interface DashboardData {
+  agreement_types: { [key: string]: number };
+  jurisdictions: { [key: string]: number };
+  industries: { [key: string]: number };
+  total_documents: number;
+  processing_status: { [key: string]: number };
+  geography_summary: { [key: string]: number };
+}
+
+// Dashboard Types
+export interface DashboardData {
   agreement_types: Record<string, number>;
   jurisdictions: Record<string, number>;
   industries: Record<string, number>;

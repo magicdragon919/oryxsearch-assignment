@@ -23,7 +23,7 @@ import {
   Error as ErrorIcon,
   Upload as UploadIcon
 } from '@mui/icons-material';
-import { FileWithProgress } from '../types/api';
+import { FileWithProgress } from '../../types/api';
 
 interface FileListProps {
   files: FileWithProgress[];
