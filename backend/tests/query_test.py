@@ -37,7 +37,7 @@ def test_query_documents(question: str):
     print(f"=== Testing Natural Language Query ===")
     print(f"Question: '{question}'")
     payload = {"question": question}
-    response = requests.post(f"{BASE_URL}/documents/query", json=payload)
+    response = requests.post(f"{BASE_URL}/query/", json=payload)
     print(f"Status: {response.status_code}")
 
     if response.status_code != 200:

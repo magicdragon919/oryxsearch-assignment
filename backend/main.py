@@ -7,6 +7,8 @@ import logging
 from config import settings
 from database import create_tables
 from routes.documents import router as documents_router
+from routes.query import router as query_router
+from routes.dashboard import router as dashboard_router
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -30,6 +32,8 @@ app.add_middleware(
 
 # Include routers
 app.include_router(documents_router)
+app.include_router(query_router)
+app.include_router(dashboard_router)
 
 @app.on_event("startup")
 async def startup_event():

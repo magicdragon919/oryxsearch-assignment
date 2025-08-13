@@ -1,12 +1,12 @@
 import json
 import logging
-from typing import List, Dict, Optional
+from typing import List
 from sqlalchemy.orm import Session
 from openai import OpenAI
 
 from config import settings
 from models.document import Document, DocumentChunk
-from schema.document import QueryFilters, DocumentQueryResult, QueryResponse
+from schema.query import QueryFilters, QueryResponse
 from services.document_service import DocumentProcessor
 
 logger = logging.getLogger(__name__)

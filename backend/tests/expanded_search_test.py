@@ -54,7 +54,7 @@ def test_expanded_search():
         print(f"{i}. Testing: '{question}'")
         
         payload = {"question": question}
-        response = requests.post(f"{BASE_URL}/documents/query", json=payload)
+        response = requests.post(f"{BASE_URL}/query/", json=payload)
         
         if response.status_code == 200:
             result = response.json()
