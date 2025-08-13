@@ -47,19 +47,22 @@ export const useFileUpload = () => {
     ));
   }, []);
 
-  // Upload all files
+  // Upload only pending files
   const uploadFiles = useCallback(async (): Promise<DocumentUploadResponse | null> => {
-    if (files.length === 0) return null;
+    // Filter only pending files
+    const pendingFiles = files.filter(file => file.status === 'pending');
+
+    if (pendingFiles.length === 0) return null;
 
     setIsUploading(true);
     setUploadProgress(0);
 
     try {
-      // Use the original File objects for upload
-      const filesToUpload = files.map(fileWithProgress => fileWithProgress.originalFile);
+      // Use the original File objects for upload (only pending ones)
+      const filesToUpload = pendingFiles.map(fileWithProgress => fileWithProgress.originalFile);
 
-      // Update all files to uploading status
-      files.forEach(file => {
+      // Update only pending files to uploading status
+      pendingFiles.forEach(file => {
         updateFileStatus(file.id, { status: 'uploading', progress: 0 });
       });
 
@@ -67,8 +70,8 @@ export const useFileUpload = () => {
         filesToUpload,
         (progress) => {
           setUploadProgress(progress);
-          // Update progress for all files
-          files.forEach(file => {
+          // Update progress for only the files being uploaded
+          pendingFiles.forEach(file => {
             updateFileStatus(file.id, { progress });
           });
         }
@@ -77,8 +80,8 @@ export const useFileUpload = () => {
       // Update file statuses based on response
       if (response.documents) {
         response.documents.forEach((doc, index) => {
-          if (index < files.length) {
-            updateFileStatus(files[index].id, {
+          if (index < pendingFiles.length) {
+            updateFileStatus(pendingFiles[index].id, {
               status: 'completed',
               progress: 100,
               documentResponse: doc
@@ -91,8 +94,8 @@ export const useFileUpload = () => {
       if (response.failed_files) {
         response.failed_files.forEach((failedFile) => {
           const fileIndex = filesToUpload.findIndex(f => f.name === failedFile.filename);
-          if (fileIndex >= 0 && fileIndex < files.length) {
-            updateFileStatus(files[fileIndex].id, {
+          if (fileIndex >= 0 && fileIndex < pendingFiles.length) {
+            updateFileStatus(pendingFiles[fileIndex].id, {
               status: 'error',
               error: failedFile.error
             });
@@ -103,8 +106,8 @@ export const useFileUpload = () => {
       return response;
 
     } catch (error: any) {
-      // Update all files to error status
-      files.forEach(file => {
+      // Update only the files that were being uploaded to error status
+      pendingFiles.forEach(file => {
         updateFileStatus(file.id, {
           status: 'error',
           error: error.response?.data?.detail || error.message || 'Upload failed'

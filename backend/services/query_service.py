@@ -234,8 +234,13 @@ class QueryService:
 
     def _create_simplified_result(self, doc: Document, filters: QueryFilters) -> dict:
         """Create simplified result with only relevant fields based on the query"""
-        # Always include document name
-        result = {"document": doc.original_filename}
+        # Always include document name, ID, and download info for frontend functionality
+        result = {
+            "document": doc.original_filename,
+            "document_id": str(doc.id),
+            "original_filename": doc.original_filename,
+            "download_url": f"/documents/{doc.id}/download"
+        }
 
         # Add fields based on what was queried
         if filters.agreement_type:

@@ -70,7 +70,38 @@ export interface QueryRequest {
 
 export interface QueryResult {
   document: string;
+  document_id?: string;
+  original_filename?: string;
+  agreement_type?: string;
+  governing_law?: string;
+  geography?: string[];
+  industry_sector?: string;
+  similarity_score?: number;
+  download_url?: string;
   [key: string]: any;
+}
+
+// Pagination Types
+export interface PaginationParams {
+  page: number;
+  pageSize: number;
+}
+
+export interface PaginatedQueryResponse {
+  results: QueryResult[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+// Filter Types
+export interface QueryFilters {
+  documentName?: string;
+  agreementType?: string;
+  governingLaw?: string;
+  industrySector?: string;
+  geography?: string;
 }
 
 // Dashboard Types

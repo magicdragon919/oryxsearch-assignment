@@ -171,7 +171,7 @@ const UploadPage: React.FC = () => {
             disabled={isUploading || stats.pending === 0}
             sx={{ minWidth: 150 }}
           >
-            {isUploading ? 'Uploading...' : `Upload ${stats.pending} Files`}
+            {isUploading ? 'Uploading...' : `Upload ${stats.pending} File${stats.pending !== 1 ? 's' : ''}`}
           </Button>
           
           <Button
